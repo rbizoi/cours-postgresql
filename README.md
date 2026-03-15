@@ -1,4 +1,4 @@
-# Docker PostgreSQL (seul) + init SQL + chargement d'un fichier côté serveur
+# Docker PostgreSQL + chargement d'un fichier côté serveur
 
 ## Principe
 - Les scripts dans `./init` sont montés dans `/docker-entrypoint-initdb.d` et sont exécutés **uniquement**
