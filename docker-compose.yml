@@ -1,0 +1,35 @@
+services:
+  pg_ts_init:
+    image: busybox:latest
+    user: "0"
+    volumes:
+      - pg_ts:/tablespaces
+    command: ["sh","-c","mkdir -p /tablespaces/cours/dtb_star &&mkdir -p /tablespaces/cours/itb_star &&mkdir -p /tablespaces/cours/dtb_tran &&mkdir -p /tablespaces/cours/itb_tran &&chown -R 999:999 /tablespaces"]
+
+  postgres:
+    image: postgres:16
+    container_name: cours-postgres
+    environment:
+      POSTGRES_DB: ${PG_DB}
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+    ports:
+      - "${PG_PORT}:5432"
+    depends_on:
+      pg_ts_init:
+        condition: service_completed_successfully
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - pg_ts:/tablespaces
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./import:/srv/import:ro
+      - ./backup:/srv/backup:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER} -d ${PG_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pg_data:
+  pg_ts:
